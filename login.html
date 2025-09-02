@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login — Keren</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-1: #0f172a;          /* slate-900 */
+      --bg-2: #111827;          /* gray-900 */
+      --pri: #06b6d4;           /* cyan-500 */
+      --pri-2: #2225ee;         /* cyan-400 */
+      --acc: #8b5cf6;           /* violet-500 */
+      --acc-2: #2225ee;         /* violet-400 */
+      --ok: #034a32;            /* emerald-500 */
+      --danger: #ef4444;        /* red-500 */
+      --text: 240 10% 96%;      /* hsl for text */
+      --muted: 240 6% 70%;
+      --card-bg: 220 20% 10% / 0.55; /* glass */
+      --card-br: 220 25% 85% / 0.2;
+      --blur: 14px;
+      --radius: 20px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+
+    * { box-sizing: border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: hsl(var(--text));
+      background: radial-gradient(1200px 800px at 15% 10%, rgba(34,211,238,.12), transparent 60%),
+                  radial-gradient(900px 600px at 85% 20%, rgba(139,92,246,.14), transparent 60%),
+                  radial-gradient(1100px 700px at 70% 85%, rgba(16,185,129,.10), transparent 60%),
+                  linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      overflow-x:hidden;
+    }
+
+    /* Animated Accent Orbs */
+    .orb{
+        position:fixed;
+        inset:auto;
+        border-radius:999px;
+        filter:blur(70px);
+        opacity:.35; mix-blend:screen;
+        pointer-events:none;
+    }
+    .orb.cyan{
+        width:42vmin;
+        height:42vmin;
+        background:radial-gradient(circle at 30% 30%, var(--pri-2), transparent 60%);
+        left:8vw;
+        top:10vh;
+        animation: float1 12s ease-in-out infinite;
+    }
+    .orb.violet{
+        width:48vmin;
+        height:48vmin;
+        background:radial-gradient(circle at 70% 70%, var(--acc-2), transparent 60%);
+        right:6vw;
+        top:18vh;
+        animation: float2 14s ease-in-out infinite;
+    }
+    .orb.green{
+        width:45vmin;
+        height:45vmin;
+        background:radial-gradient(circle at 50% 50%, rgba(16,185,129,.5), transparent 60%);
+        left:50%;
+        bottom:0;
+        transform:translateX(-50%);
+        animation: float3 16s ease-in-out infinite;
+    }
+    @keyframes float1{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-16px) } }
+    @keyframes float2{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(20px) } }
+    @keyframes float3{ 0%,100%{ transform:translate(-50%,0) } 50%{ transform:translate(-50%,-14px) } }
+
+    .wrap{
+      min-height:100dvh;
+      display:grid;
+      place-items:center;
+      padding: 24px;
+    }
+
+    .card{
+      width: 100%;
+      max-width: 440px;
+      background: hsl(var(--card-bg));
+      backdrop-filter: blur(var(--blur));
+      -webkit-backdrop-filter: blur(var(--blur));
+      border: 1px solid hsl(var(--card-br));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute; inset: -1px; border-radius:inherit; z-index:0;
+      background: linear-gradient(135deg, rgba(34,211,238,.25), rgba(139,92,246,.25) 35%, transparent 40%);
+      mask: radial-gradient(120px 70px at 20% 0%, black 20%, transparent 60%);
+      pointer-events:none;
+    }
+
+    .hdr{
+      padding: 28px 28px 8px 28px;
+      display:flex; align-items:center; gap:12px;
+    }
+    .logo{
+      width:40px;
+      height:40px;
+      border-radius:12px;
+      background: linear-gradient(135deg, var(--pri), var(--acc));
+      display:grid;
+      place-items:center;
+      flex:0 0 auto;
+      box-shadow: 0 8px 22px rgba(34,211,238,.25), 0 6px 18px rgba(139,92,246,.25);
+      color:white;
+      font-weight:800;
+    }
+    .title{
+        font-weight:700;
+        letter-spacing:.2px;
+        font-size:20px; }
+    .sub{
+        color:hsl(var(--muted));
+        font-size:13px;
+        margin-top:2px; }
+
+    form{
+        padding: 16px 28px 28px 28px;
+        position:relative;
+        z-index:1; }
+
+    .field{
+        position:relative;
+        margin-top:18px; }
+    .field input{
+      width:100%;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      padding: 14px 44px 14px 44px;
+      color: hsl(var(--text));
+      outline: none;
+      transition: border .2s, box-shadow .2s, background .2s;
+    }
+    .field input::placeholder{ color: transparent; }
+
+    .field label{
+      position:absolute;
+      left:44px;
+      top:50%;
+      transform: translateY(-50%);
+      color:hsl(var(--muted));
+      pointer-events:none; transition: all .2s ease; background: transparent; padding:0 6px;
+    }
+    .field input:focus{
+        border-color: rgba(51, 34, 238, 0.851);
+        box-shadow: 0 0 0 6px rgba(34,211,238,.12);
+        background: rgba(255,255,255,.08);
+    }
+    .field input:focus + label,
+    .field input:not(:placeholder-shown) + label{
+      top:-10px; transform:none; font-size:12px; color: var(--pri-2);
+      background: hsl(var(--card-bg));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 999px;
+    }
+
+    /* leading icons */
+    .field .icon{
+        position:absolute;
+        left:12px; top:50%;
+        transform:translateY(-50%);
+        width:22px;
+        height:22px;
+        opacity:.75; }
+
+    /* toggle visibility */
+    .toggle{
+        position:absolute;
+        right:10px;
+        top:50%;
+        transform:translateY(-50%);
+        width:36px; height:36px;
+        border-radius:10px;
+        display:grid;
+        place-items:center;
+        border:1px solid rgba(255,255,255,.12);
+        background:rgba(255,255,255,.04);
+        cursor:pointer;
+    }
+    .toggle:hover{
+        background:rgba(255,255,255,.08);
+    }
+
+    .opts{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+        margin-top:14px;
+    }
+    .checkbox{
+        display:flex;
+        align-items:center;
+        gap:8px;
+        font-size:13px;
+        color:hsl(var(--muted));
+    }
+    .checkbox input{
+        width:18px;
+        height:18px;
+        accent-color: var(--pri);
+    }
+    .forgot{
+        font-size:13px;
+        color: var(--pri-2);
+        text-decoration:none;
+    }
+    .forgot:hover{
+        text-decoration:underline;
+    }
+
+    .btn{
+      margin-top:18px; width:100%; padding:14px 16px; border:0; border-radius:14px; cursor:pointer; font-weight:700; letter-spacing:.3px; color:#0b1220; background: linear-gradient(135deg, var(--pri-2), var(--acc-2)); box-shadow: 0 10px 18px rgba(34,211,238,.25), 0 8px 16px rgba(139,92,246,.25);
+      transition: transform .08s ease, filter .2s ease;
+    }
+    .btn:active{ transform: translateY(1px) scale(.995); }
+
+    .divider{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:18px 0; color:hsl(var(--muted)); font-size:12px; }
+    .divider::before, .divider::after{ content:""; height:1px; background:linear-gradient(to right, transparent, rgba(255,255,255,.2)); }
+
+    .sso{
+      display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+    }
+    .sso button{
+      border-radius:12px; padding:10px 12px; border:1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color:hsl(var(--text)); cursor:pointer; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; }
+    .sso button:hover{ background: rgba(255,255,255,.08); }
+    .sso svg{ width:18px; height:18px; }
+
+    .foot{ text-align:center; font-size:13px; color:hsl(var(--muted)); padding: 0 28px 24px; }
+    .link{ color: var(--acc-2); text-decoration:none; }
+    .link:hover{ text-decoration:underline; }
+
+    /* small screens */
+    @media (max-width: 420px){
+      .hdr{ padding: 22px 22px 4px; }
+      form{ padding: 14px 22px 22px; }
+      .foot{ padding: 0 22px 20px; }
+    }
+
+    /* light mode preference */
+    @media (prefers-color-scheme: light){
+      :root{ --text: 230 10% 12%; --muted: 230 8% 45%; --card-bg: 0 0% 100% / .6; --card-br: 220 15% 20% / .12; }
+      body{ color: hsl(var(--text)); }
+      .field input{ color: hsl(var(--text)); background: rgba(0,0,0,.03); border-color: rgba(0,0,0,.08); }
+      .toggle{ border-color: rgba(0,0,0,.08); background: rgba(0,0,0,.04); }
+      .sso button{ border-color: rgba(0,0,0,.08); background: rgba(0,0,0,.04); }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb cyan"></div>
+  <div class="orb violet"></div>
+  <div class="orb green"></div>
+
+  <main class="wrap">
+    <section class="card" role="dialog" aria-labelledby="login-title" aria-describedby="login-desc">
+      <header class="hdr">
+        <div class="logo" aria-hidden="true">⨉</div>
+        <div>
+          <div id="login-title" class="title">Masuk ke Akun</div>
+          <p id="login-desc" class="sub">Selamat datang kembali — silakan login untuk melanjutkan</p>
+        </div>
+      </header>
+
+      <form onsubmit="handleSubmit(event)" novalidate>
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input id="email" name="email" type="email" placeholder="Email" autocomplete="username" required />
+          <label for="email">Email</label>
+        </div>
+
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="password" name="password" type="password" placeholder="Kata sandi" autocomplete="current-password" required minlength="6" />
+          <label for="password">Kata sandi</label>
+          <button type="button" class="toggle" aria-label="Tampilkan/sembyikan sandi" onclick="togglePw()">
+            <svg id="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg id="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.83 21.83 0 0 1 5.06-6.94M9.88 9.88A3 3 0 0 0 12 15a3 3 0 0 0 2.12-.88M1 1l22 22"/></svg>
+          </button>
+        </div>
+
+        <div class="opts">
+          <label class="checkbox"><input type="checkbox" id="remember" name="remember"> Ingat saya</label>
+          <a class="forgot" href="#" onclick="alert('Fitur lupa sandi belum diaktifkan.')">Lupa sandi?</a>
+        </div>
+
+        <button class="btn" type="submit">Masuk</button>
+
+        <div class="divider">atau</div>
+        <div class="sso">
+          <button type="button" aria-label="Masuk dengan Google" onclick="toast('Google Sign-In belum diaktifkan')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.35 11.1H12v2.9h5.3c-.23 1.5-1.8 4.4-5.3 4.4a5.9 5.9 0 1 1 0-11.8 5 5 0 0 1 3.5 1.4l2-2A8.79 8.79 0 0 0 12 4.2a8.8 8.8 0 1 0 0 17.6c5.1 0 8.5-3.6 8.5-8.7 0-.6-.1-1.2-.15-2z"/></svg>
+            Google
+          </button>
+          <button type="button" aria-label="Masuk dengan Facebook" onclick="toast('Facebook Login belum diaktifkan')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V8.8c0-.9.25-1.5 1.6-1.5h1.7V4.7A20.3 20.3 0 0 0 15 4.5c-2.4 0-4 1.5-4 4.2V11H8v3h3v8h2.5z"/></svg>
+            Facebook
+          </button>
+          <button type="button" aria-label="Masuk dengan GitHub" onclick="toast('GitHub OAuth belum diaktifkan')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.6 1.2 1.6 1.2 1 1.7 2.7 1.2 3.3.9.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.4 1.2-3.3-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.4 1.3a11.7 11.7 0 0 1 6.2 0c2.3-1.6 3.3-1.3 3.3-1.3.6 1.6.2 2.8.1 3.1.8.9 1.2 2 1.2 3.3 0 4.5-2.7 5.5-5.3 5.8.4.3.8 1 .8 2v3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+            GitHub
+          </button>
+        </div>
+      </form>
+
+      <footer class="foot">
+        Belum punya akun? <a class="link" href="regis.html" >Daftar sekarang</a>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Tiny toast -->
+  <div id="toast" style="position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px); opacity:0; background:rgba(0,0,0,.75); color:white; padding:10px 14px; border-radius:999px; font-size:13px; transition: all .25s ease; pointer-events:none;">Info</div>
+
+  <script>
+    const pw = document.getElementById('password');
+    const eyeOn = document.getElementById('eye-on');
+    const eyeOff = document.getElementById('eye-off');
+
+    function togglePw(){
+      const isText = pw.type === 'text';
+      pw.type = isText ? 'password' : 'text';
+      eyeOn.style.display = isText ? 'block' : 'none';
+      eyeOff.style.display = isText ? 'none' : 'block';
+    }
+
+    function toast(msg){
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.opacity = 1; el.style.transform = 'translateX(-50%) translateY(0)';
+      setTimeout(()=>{ el.style.opacity = 0; el.style.transform = 'translateX(-50%) translateY(20px)'; }, 1900);
+    }
+
+    function handleSubmit(e){
+      e.preventDefault();
+      const email = document.getElementById('email');
+      if(!email.value || !pw.value){ toast('Silakan isi email & sandi'); return; }
+      if(pw.value.length < 6){ toast('Sandi minimal 6 karakter'); return; }
+      toast('Login berhasil (demo)');
+    }
+  </script>
+</body>
+</html>
